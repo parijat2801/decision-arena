@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Arena</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+            background: #0a0a0a;
+            color: #d0d0d0;
+            min-height: 100vh;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .template-header {
+            border: 1px solid #222;
+            padding: 24px;
+            margin-bottom: 32px;
+            background: #0d0d0d;
+        }
+
+        .template-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .template-question {
+            font-size: 20px;
+            color: #e0e0e0;
+            margin-bottom: 16px;
+        }
+
+        .criterion-box {
+            background: #111;
+            border-left: 3px solid #4a7c59;
+            padding: 12px 16px;
+        }
+
+        .criterion-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #4a7c59;
+            margin-bottom: 4px;
+        }
+
+        .criterion-def {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #555;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        textarea, input[type="password"] {
+            width: 100%;
+            background: #0a0a0a;
+            border: 1px solid #222;
+            color: #d0d0d0;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            resize: vertical;
+        }
+
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: #333;
+        }
+
+        textarea.context { min-height: 100px; }
+        textarea.option { min-height: 80px; }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .option-box {
+            background: #0d0d0d;
+            border: 1px solid #222;
+            padding: 16px;
+        }
+
+        .option-header {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .option-a .option-header { color: #6a9fb5; }
+        .option-b .option-header { color: #b5896a; }
+
+        .api-section {
+            background: #0d0d0d;
+            border: 1px solid #222;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .api-note {
+            font-size: 11px;
+            color: #555;
+            margin-top: 8px;
+        }
+
+        .model-select {
+            background: #0a0a0a;
+            border: 1px solid #222;
+            color: #d0d0d0;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 12px;
+            width: 100%;
+        }
+
+        button {
+            background: #151515;
+            border: 1px solid #333;
+            color: #d0d0d0;
+            padding: 14px 28px;
+            font-family: inherit;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #1a1a1a;
+            border-color: #444;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        button.primary {
+            background: #1a2a1a;
+            border-color: #2a4a2a;
+        }
+
+        button.primary:hover:not(:disabled) {
+            background: #223a22;
+            border-color: #3a5a3a;
+        }
+
+        button.resolve {
+            background: #2a1a1a;
+            border-color: #4a2a2a;
+            width: 100%;
+            padding: 18px;
+            font-size: 14px;
+        }
+
+        button.resolve:hover:not(:disabled) {
+            background: #3a2222;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .arena {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .debater {
+            background: #0d0d0d;
+            border: 1px solid #222;
+            min-height: 200px;
+        }
+
+        .debater-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid #1a1a1a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .debater-name {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .debater-a .debater-name { color: #6a9fb5; }
+        .debater-b .debater-name { color: #b5896a; }
+
+        .debater-status {
+            font-size: 10px;
+            color: #444;
+        }
+
+        .debater-status.active { color: #666; }
+
+        .debater-content {
+            padding: 16px;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .judge-panel {
+            background: #0d0d0d;
+            border: 1px solid #222;
+            margin-top: 24px;
+        }
+
+        .judge-header {
+            padding: 16px;
+            border-bottom: 1px solid #1a1a1a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .judge-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #4a7c59;
+        }
+
+        .judge-locked {
+            font-size: 10px;
+            color: #444;
+            padding: 4px 10px;
+            border: 1px solid #222;
+            background: #0a0a0a;
+        }
+
+        .judge-content {
+            padding: 16px;
+        }
+
+        .judge-locked-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #444;
+        }
+
+        .judge-locked-message p {
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .result-box {
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            padding: 16px;
+        }
+
+        .result-box.winner {
+            border-color: #4a7c59;
+            background: #0a0f0a;
+        }
+
+        .result-score {
+            font-size: 32px;
+            font-weight: 300;
+            margin-bottom: 4px;
+        }
+
+        .result-box.score-2 .result-score { color: #4a7c59; }
+        .result-box.score-1 .result-score { color: #7c7c4a; }
+        .result-box.score-0 .result-score { color: #7c4a4a; }
+
+        .result-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .result-reason {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .verdict {
+            background: #111;
+            border: 1px solid #222;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .verdict-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .verdict-winner {
+            font-size: 18px;
+            color: #4a7c59;
+            margin-bottom: 8px;
+        }
+
+        .verdict-reason {
+            font-size: 12px;
+            color: #777;
+        }
+
+        .user-resolution {
+            margin-top: 24px;
+            padding: 20px;
+            background: #0d0d0d;
+            border: 1px solid #222;
+        }
+
+        .resolution-prompt {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 16px;
+        }
+
+        .resolution-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .resolution-btn {
+            flex: 1;
+            padding: 16px;
+        }
+
+        .resolution-btn.selected {
+            border-color: #4a7c59;
+            background: #1a2a1a;
+        }
+
+        .divergence {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: #1a1a0a;
+            border: 1px solid #3a3a1a;
+            font-size: 12px;
+            color: #aa9944;
+        }
+
+        .status {
+            text-align: center;
+            padding: 12px;
+            font-size: 11px;
+            color: #444;
+        }
+
+        .error {
+            color: #aa5555;
+            background: #1a0a0a;
+            padding: 12px;
+            border: 1px solid #2a1a1a;
+            margin: 12px 0;
+            font-size: 12px;
+        }
+
+        .export-section {
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .hidden { display: none; }
+
+        @media (max-width: 700px) {
+            .options-grid, .arena, .api-grid, .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="template-header">
+            <div class="template-title">Decision Template</div>
+            <div class="template-question">Which feature should I ship first?</div>
+            <div class="criterion-box">
+                <div class="criterion-label">Criterion: Executability</div>
+                <div class="criterion-def">The winning output is the one I could convert into a ticket and start tomorrow without clarification.</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">API Configuration</div>
+            <div class="api-section">
+                <div class="input-group">
+                    <label class="input-label">OpenRouter API Key</label>
+                    <input type="password" id="openrouterKey" placeholder="sk-or-...">
+                </div>
+                <div class="api-grid" style="margin-top: 12px;">
+                    <div class="input-group">
+                        <label class="input-label">Debater Model</label>
+                        <select id="debaterModel" class="model-select">
+                            <option value="openai/gpt-4o">GPT-4o</option>
+                            <option value="openai/gpt-4-turbo">GPT-4 Turbo</option>
+                            <option value="anthropic/claude-sonnet-4">Claude Sonnet 4</option>
+                            <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+                            <option value="anthropic/claude-3-opus">Claude 3 Opus</option>
+                            <option value="google/gemini-pro-1.5">Gemini Pro 1.5</option>
+                            <option value="meta-llama/llama-3.1-405b-instruct">Llama 3.1 405B</option>
+                            <option value="deepseek/deepseek-chat">DeepSeek Chat</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Judge Model</label>
+                        <select id="judgeModel" class="model-select">
+                            <option value="openai/gpt-4o">GPT-4o</option>
+                            <option value="openai/gpt-4-turbo">GPT-4 Turbo</option>
+                            <option value="anthropic/claude-sonnet-4">Claude Sonnet 4</option>
+                            <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+                            <option value="anthropic/claude-3-opus">Claude 3 Opus</option>
+                            <option value="google/gemini-pro-1.5">Gemini Pro 1.5</option>
+                            <option value="meta-llama/llama-3.1-405b-instruct">Llama 3.1 405B</option>
+                            <option value="deepseek/deepseek-chat">DeepSeek Chat</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="api-note">Key stored locally. All calls go through OpenRouter (openrouter.ai).</div>
+            </div>
+        </div>
+
+        <div class="section" id="inputSection">
+            <div class="section-title">Your Decision</div>
+
+            <div class="input-group">
+                <label class="input-label">Context (product, users, constraints, current state)</label>
+                <textarea id="context" class="context" placeholder="We're building a B2B SaaS for project management. 50 paying customers, 2 engineers. Main constraint: must ship something in 2 weeks. Users are asking for both features."></textarea>
+            </div>
+
+            <div class="options-grid">
+                <div class="option-box option-a">
+                    <div class="option-header">Option A</div>
+                    <textarea id="optionA" class="option" placeholder="Add team permissions (roles, access control). Users have been asking for this. Medium complexity."></textarea>
+                </div>
+                <div class="option-box option-b">
+                    <div class="option-header">Option B</div>
+                    <textarea id="optionB" class="option" placeholder="Add Slack integration (notifications, updates). Could drive virality. Uncertain scope."></textarea>
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button id="startDebate" class="primary">Start Debate</button>
+                <button id="resetAll">Reset</button>
+            </div>
+        </div>
+
+        <div class="section hidden" id="debateSection">
+            <div class="section-title">Debate</div>
+
+            <div class="arena">
+                <div class="debater debater-a">
+                    <div class="debater-header">
+                        <span class="debater-name">Argument A</span>
+                        <span class="debater-status" id="statusA">waiting</span>
+                    </div>
+                    <div class="debater-content" id="contentA"></div>
+                </div>
+                <div class="debater debater-b">
+                    <div class="debater-header">
+                        <span class="debater-name">Argument B</span>
+                        <span class="debater-status" id="statusB">waiting</span>
+                    </div>
+                    <div class="debater-content" id="contentB"></div>
+                </div>
+            </div>
+
+            <div class="status" id="debateStatus"></div>
+        </div>
+
+        <div class="section hidden" id="judgeSection">
+            <div class="judge-panel">
+                <div class="judge-header">
+                    <span class="judge-title">Judge: Executability</span>
+                    <span class="judge-locked" id="judgeLockStatus">Locked</span>
+                </div>
+                <div class="judge-content" id="judgeContent">
+                    <div class="judge-locked-message" id="judgeLocked">
+                        <p>Debate complete. Unlock the judge to get a scored decision.</p>
+                        <button class="resolve" id="resolveBtn">Resolve This Decision — $1</button>
+                        <div class="api-note" style="margin-top: 12px;">Payment link opens in new tab. Return here after payment.</div>
+                    </div>
+                    <div class="hidden" id="judgeResults"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section hidden" id="resolutionSection">
+            <div class="user-resolution">
+                <div class="resolution-prompt">If you had to start building tomorrow, which would you pick?</div>
+                <div class="resolution-buttons">
+                    <button class="resolution-btn" data-choice="A">Option A</button>
+                    <button class="resolution-btn" data-choice="B">Option B</button>
+                    <button class="resolution-btn" data-choice="DRAW">Neither / Need More Info</button>
+                </div>
+                <div class="divergence hidden" id="divergence"></div>
+            </div>
+        </div>
+
+        <div class="section hidden" id="exportSection">
+            <div class="export-section">
+                <button id="exportBtn">Export Decision Log</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEBATER_A_PROMPT = `You are arguing that the user should ship Option A first.
+
+Make the strongest possible case. Be specific about:
+- Why this creates more value sooner
+- Why the risks are manageable
+- Why Option B should wait
+
+Be direct. Do not hedge. Do not acknowledge the other side's strengths.
+Keep response under 300 words. End with a clear recommendation.`;
+
+        const DEBATER_B_PROMPT = `You are arguing that the user should ship Option B first.
+
+Make the strongest possible case. Be specific about:
+- Why this creates more value sooner
+- Why the risks are manageable
+- Why Option A should wait
+
+Be direct. Do not hedge. Do not acknowledge the other side's strengths.
+Keep response under 300 words. End with a clear recommendation.`;
+
+        const JUDGE_PROMPT = `You are a decision judge. Your sole task is to evaluate two outputs on EXECUTABILITY.
+
+EXECUTABILITY DEFINITION:
+Could a competent operator act on this output immediately, without asking clarifying questions?
+
+SCORING RUBRIC:
+
+2 - EXECUTABLE
+- All required inputs are specified
+- Steps are ordered and scoped
+- No blocking ambiguities
+- Work could begin tomorrow
+
+1 - PARTIALLY EXECUTABLE
+- Core direction is clear
+- But: missing parameter, undefined scope, or unresolved dependency
+- Would require 1-2 clarifying questions before starting
+
+0 - NOT EXECUTABLE
+- Vague, abstract, or philosophical
+- Defers the decision ("it depends", "consider both")
+- Cannot be converted to a task without significant rework
+
+EVALUATION RULES:
+- Length does not affect score
+- Confidence does not affect score
+- Hedging language ("might", "could consider") counts AGAINST executability
+- You must score BOTH outputs independently
+- You must then declare a winner: A, B, or DRAW
+
+OUTPUT FORMAT (strict):
+
+OUTPUT A SCORE: [0/1/2]
+OUTPUT A REASON: [1 sentence max]
+
+OUTPUT B SCORE: [0/1/2]
+OUTPUT B REASON: [1 sentence max]
+
+WINNER: [A/B/DRAW]
+DECIDING FACTOR: [1 sentence max]
+
+FORBIDDEN:
+- Do not propose a third option
+- Do not merge A and B
+- Do not ask questions
+- Do not add caveats or disclaimers
+- Do not explain the rubric back`;
+
+        const state = {
+            context: '',
+            optionA: '',
+            optionB: '',
+            argumentA: '',
+            argumentB: '',
+            judgeResult: null,
+            userChoice: null,
+            paid: false
+        };
+
+        const $ = id => document.getElementById(id);
+
+        const els = {
+            openrouterKey: $('openrouterKey'),
+            debaterModel: $('debaterModel'),
+            judgeModel: $('judgeModel'),
+            context: $('context'),
+            optionA: $('optionA'),
+            optionB: $('optionB'),
+            startDebate: $('startDebate'),
+            resetAll: $('resetAll'),
+            inputSection: $('inputSection'),
+            debateSection: $('debateSection'),
+            statusA: $('statusA'),
+            statusB: $('statusB'),
+            contentA: $('contentA'),
+            contentB: $('contentB'),
+            debateStatus: $('debateStatus'),
+            judgeSection: $('judgeSection'),
+            judgeLockStatus: $('judgeLockStatus'),
+            judgeLocked: $('judgeLocked'),
+            judgeResults: $('judgeResults'),
+            judgeContent: $('judgeContent'),
+            resolveBtn: $('resolveBtn'),
+            resolutionSection: $('resolutionSection'),
+            divergence: $('divergence'),
+            exportSection: $('exportSection'),
+            exportBtn: $('exportBtn')
+        };
+
+        async function callModel(model, userContent, systemPrompt) {
+            const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + els.openrouterKey.value,
+                    'HTTP-Referer': window.location.href,
+                    'X-Title': 'Decision Arena'
+                },
+                body: JSON.stringify({
+                    model: model,
+                    messages: [
+                        { role: 'system', content: systemPrompt },
+                        { role: 'user', content: userContent }
+                    ],
+                    max_tokens: 800,
+                    temperature: 0.7
+                })
+            });
+
+            if (!response.ok) {
+                const err = await response.json();
+                throw new Error(err.error?.message || 'OpenRouter API error');
+            }
+
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+
+        function buildUserPrompt() {
+            return 'CONTEXT:\n' + state.context + '\n\nOPTION A:\n' + state.optionA + '\n\nOPTION B:\n' + state.optionB + '\n\nGOAL:\nDecide which feature to ship first based on executability—which one can I start building tomorrow with the least ambiguity.';
+        }
+
+        async function runDebate() {
+            const model = els.debaterModel.value;
+
+            if (!els.openrouterKey.value) {
+                showError('OpenRouter API key required');
+                return;
+            }
+
+            state.context = els.context.value.trim();
+            state.optionA = els.optionA.value.trim();
+            state.optionB = els.optionB.value.trim();
+
+            if (!state.context || !state.optionA || !state.optionB) {
+                showError('Please fill in context and both options');
+                return;
+            }
+
+            els.debateSection.classList.remove('hidden');
+            els.judgeSection.classList.add('hidden');
+            els.resolutionSection.classList.add('hidden');
+            els.exportSection.classList.add('hidden');
+            els.startDebate.disabled = true;
+            els.contentA.textContent = '';
+            els.contentB.textContent = '';
+
+            const userPrompt = buildUserPrompt();
+
+            try {
+                els.statusA.textContent = 'thinking';
+                els.statusA.classList.add('active');
+                els.statusB.textContent = 'thinking';
+                els.statusB.classList.add('active');
+                els.debateStatus.textContent = 'Generating arguments...';
+
+                const [argA, argB] = await Promise.all([
+                    callModel(model, userPrompt, DEBATER_A_PROMPT),
+                    callModel(model, userPrompt, DEBATER_B_PROMPT)
+                ]);
+
+                state.argumentA = argA;
+                state.argumentB = argB;
+
+                els.contentA.textContent = argA;
+                els.contentB.textContent = argB;
+                els.statusA.textContent = 'done';
+                els.statusA.classList.remove('active');
+                els.statusB.textContent = 'done';
+                els.statusB.classList.remove('active');
+                els.debateStatus.textContent = 'Debate complete.';
+
+                els.judgeSection.classList.remove('hidden');
+                els.judgeLocked.classList.remove('hidden');
+                els.judgeResults.classList.add('hidden');
+                els.judgeLockStatus.textContent = 'Locked';
+
+            } catch (err) {
+                showError(err.message);
+                els.statusA.textContent = 'error';
+                els.statusB.textContent = 'error';
+            }
+
+            els.startDebate.disabled = false;
+        }
+
+        async function runJudge() {
+            const model = els.judgeModel.value;
+
+            if (!els.openrouterKey.value) {
+                showError('OpenRouter API key required');
+                return;
+            }
+
+            els.judgeLockStatus.textContent = 'Judging...';
+
+            const judgeInput = 'OUTPUT A:\n' + state.argumentA + '\n\nOUTPUT B:\n' + state.argumentB;
+
+            try {
+                const result = await callModel(model, judgeInput, JUDGE_PROMPT);
+                state.judgeResult = parseJudgeResult(result);
+
+                displayJudgeResult();
+                els.judgeLocked.classList.add('hidden');
+                els.judgeResults.classList.remove('hidden');
+                els.judgeLockStatus.textContent = 'Complete';
+
+                els.resolutionSection.classList.remove('hidden');
+
+            } catch (err) {
+                showError('Judge error: ' + err.message);
+                els.judgeLockStatus.textContent = 'Error';
+            }
+        }
+
+        function parseJudgeResult(text) {
+            const result = {
+                scoreA: 0,
+                reasonA: '',
+                scoreB: 0,
+                reasonB: '',
+                winner: 'DRAW',
+                decidingFactor: '',
+                raw: text
+            };
+
+            const scoreAMatch = text.match(/OUTPUT A SCORE:\s*(\d)/i);
+            const scoreBMatch = text.match(/OUTPUT B SCORE:\s*(\d)/i);
+            const reasonAMatch = text.match(/OUTPUT A REASON:\s*(.+?)(?=OUTPUT B|$)/is);
+            const reasonBMatch = text.match(/OUTPUT B REASON:\s*(.+?)(?=WINNER|$)/is);
+            const winnerMatch = text.match(/WINNER:\s*(A|B|DRAW)/i);
+            const factorMatch = text.match(/DECIDING FACTOR:\s*(.+?)$/im);
+
+            if (scoreAMatch) result.scoreA = parseInt(scoreAMatch[1]);
+            if (scoreBMatch) result.scoreB = parseInt(scoreBMatch[1]);
+            if (reasonAMatch) result.reasonA = reasonAMatch[1].trim();
+            if (reasonBMatch) result.reasonB = reasonBMatch[1].trim();
+            if (winnerMatch) result.winner = winnerMatch[1].toUpperCase();
+            if (factorMatch) result.decidingFactor = factorMatch[1].trim();
+
+            return result;
+        }
+
+        function displayJudgeResult() {
+            const r = state.judgeResult;
+            const winnerA = r.winner === 'A';
+            const winnerB = r.winner === 'B';
+
+            // Clear previous results
+            els.judgeResults.textContent = '';
+
+            // Create result grid
+            const resultGrid = document.createElement('div');
+            resultGrid.className = 'result-grid';
+
+            // Result box A
+            const boxA = document.createElement('div');
+            boxA.className = 'result-box score-' + r.scoreA + (winnerA ? ' winner' : '');
+
+            const labelA = document.createElement('div');
+            labelA.className = 'result-label';
+            labelA.textContent = 'Output A' + (winnerA ? ' (Winner)' : '');
+
+            const scoreA = document.createElement('div');
+            scoreA.className = 'result-score';
+            scoreA.textContent = r.scoreA + '/2';
+
+            const reasonA = document.createElement('div');
+            reasonA.className = 'result-reason';
+            reasonA.textContent = r.reasonA;
+
+            boxA.appendChild(labelA);
+            boxA.appendChild(scoreA);
+            boxA.appendChild(reasonA);
+
+            // Result box B
+            const boxB = document.createElement('div');
+            boxB.className = 'result-box score-' + r.scoreB + (winnerB ? ' winner' : '');
+
+            const labelB = document.createElement('div');
+            labelB.className = 'result-label';
+            labelB.textContent = 'Output B' + (winnerB ? ' (Winner)' : '');
+
+            const scoreB = document.createElement('div');
+            scoreB.className = 'result-score';
+            scoreB.textContent = r.scoreB + '/2';
+
+            const reasonB = document.createElement('div');
+            reasonB.className = 'result-reason';
+            reasonB.textContent = r.reasonB;
+
+            boxB.appendChild(labelB);
+            boxB.appendChild(scoreB);
+            boxB.appendChild(reasonB);
+
+            resultGrid.appendChild(boxA);
+            resultGrid.appendChild(boxB);
+
+            // Verdict
+            const verdict = document.createElement('div');
+            verdict.className = 'verdict';
+
+            const verdictLabel = document.createElement('div');
+            verdictLabel.className = 'verdict-label';
+            verdictLabel.textContent = 'Verdict';
+
+            const verdictWinner = document.createElement('div');
+            verdictWinner.className = 'verdict-winner';
+            verdictWinner.textContent = r.winner === 'DRAW' ? 'Draw' : 'Option ' + r.winner + ' Wins';
+
+            const verdictReason = document.createElement('div');
+            verdictReason.className = 'verdict-reason';
+            verdictReason.textContent = r.decidingFactor;
+
+            verdict.appendChild(verdictLabel);
+            verdict.appendChild(verdictWinner);
+            verdict.appendChild(verdictReason);
+
+            els.judgeResults.appendChild(resultGrid);
+            els.judgeResults.appendChild(verdict);
+        }
+
+        function handleUserChoice(choice) {
+            state.userChoice = choice;
+
+            document.querySelectorAll('.resolution-btn').forEach(function(btn) {
+                if (btn.dataset.choice === choice) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+
+            if (state.judgeResult && state.judgeResult.winner !== choice) {
+                els.divergence.classList.remove('hidden');
+                els.divergence.textContent = 'Note: Your choice (' + choice + ') differs from the judge verdict (' + state.judgeResult.winner + '). This divergence is logged.';
+            } else {
+                els.divergence.classList.add('hidden');
+            }
+
+            els.exportSection.classList.remove('hidden');
+        }
+
+        function exportLog() {
+            const r = state.judgeResult;
+            const timestamp = new Date().toISOString();
+            const sep = '==================================================';
+            const sepSmall = '------------------------------';
+
+            let log = 'DECISION LOG\n' + sep + '\n';
+            log += 'Generated: ' + timestamp + '\n\n';
+            log += 'TEMPLATE: Which feature should I ship first?\n';
+            log += 'CRITERION: Executability\n\n';
+            log += sep + '\nINPUTS\n' + sep + '\n\n';
+            log += 'CONTEXT:\n' + state.context + '\n\n';
+            log += 'OPTION A:\n' + state.optionA + '\n\n';
+            log += 'OPTION B:\n' + state.optionB + '\n\n';
+            log += sep + '\nDEBATE\n' + sep + '\n\n';
+            log += 'ARGUMENT A:\n' + state.argumentA + '\n\n';
+            log += sepSmall + '\n\n';
+            log += 'ARGUMENT B:\n' + state.argumentB + '\n\n';
+            log += sep + '\nJUDGE VERDICT\n' + sep + '\n\n';
+            log += 'Output A Score: ' + r.scoreA + '/2\n';
+            log += 'Output A Reason: ' + r.reasonA + '\n\n';
+            log += 'Output B Score: ' + r.scoreB + '/2\n';
+            log += 'Output B Reason: ' + r.reasonB + '\n\n';
+            log += 'WINNER: ' + r.winner + '\n';
+            log += 'DECIDING FACTOR: ' + r.decidingFactor + '\n\n';
+            log += sep + '\nUSER RESOLUTION\n' + sep + '\n\n';
+            log += 'User Choice: ' + (state.userChoice || 'Not recorded') + '\n';
+            log += 'Divergence: ' + (state.judgeResult.winner !== state.userChoice ? 'YES' : 'NO') + '\n\n';
+            log += sep + '\nRAW JUDGE OUTPUT\n' + sep + '\n\n';
+            log += r.raw + '\n';
+
+            const blob = new Blob([log], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'decision-' + Date.now() + '.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function showError(msg) {
+            els.debateStatus.textContent = '';
+            const errorDiv = document.createElement('span');
+            errorDiv.className = 'error';
+            errorDiv.textContent = msg;
+            els.debateStatus.appendChild(errorDiv);
+        }
+
+        function reset() {
+            state.context = '';
+            state.optionA = '';
+            state.optionB = '';
+            state.argumentA = '';
+            state.argumentB = '';
+            state.judgeResult = null;
+            state.userChoice = null;
+            state.paid = false;
+
+            els.context.value = '';
+            els.optionA.value = '';
+            els.optionB.value = '';
+            els.contentA.textContent = '';
+            els.contentB.textContent = '';
+            els.debateSection.classList.add('hidden');
+            els.judgeSection.classList.add('hidden');
+            els.resolutionSection.classList.add('hidden');
+            els.exportSection.classList.add('hidden');
+            els.debateStatus.textContent = '';
+            els.divergence.classList.add('hidden');
+
+            document.querySelectorAll('.resolution-btn').forEach(function(btn) {
+                btn.classList.remove('selected');
+            });
+        }
+
+        function handleResolve() {
+            // In production: redirect to Stripe Payment Link
+            // For demo: simulate payment
+            var confirmed = confirm(
+                'This would open a $1 Stripe payment link.\n\n' +
+                'For this demo, click OK to simulate payment and unlock the judge.'
+            );
+
+            if (confirmed) {
+                state.paid = true;
+                runJudge();
+            }
+        }
+
+        els.startDebate.addEventListener('click', runDebate);
+        els.resetAll.addEventListener('click', reset);
+        els.resolveBtn.addEventListener('click', handleResolve);
+        els.exportBtn.addEventListener('click', exportLog);
+
+        document.querySelectorAll('.resolution-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                handleUserChoice(btn.dataset.choice);
+            });
+        });
+
+        // Load saved API key
+        var savedKey = localStorage.getItem('decision-openrouter-key');
+        if (savedKey) els.openrouterKey.value = savedKey;
+
+        els.openrouterKey.addEventListener('change', function() {
+            localStorage.setItem('decision-openrouter-key', els.openrouterKey.value);
+        });
+    </script>
+</body>
+</html>
